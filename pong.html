@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pong</title>
+  <meta name="theme-color" content="#071116">
+  <title>Monsterverse: Titan Clash</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -13,185 +14,388 @@
       display: grid;
       place-items: center;
       overflow: hidden;
-      background: #090b10;
-      color: #f4f6fb;
+      color: #e8f3ed;
+      background: radial-gradient(ellipse at 50% 100%, #17332d 0, #0b171b 42%, #05090d 100%);
       font-family: system-ui, sans-serif;
     }
     .game {
       position: relative;
-      width: min(96vw, 900px);
+      width: min(96vw, 960px);
       aspect-ratio: 16 / 9;
-      border: 2px solid #f4f6fb;
-      background: #11151d;
-      box-shadow: 0 16px 50px #0008;
+      overflow: hidden;
+      border: 2px solid #66877b;
+      background: #081216;
+      box-shadow: 0 0 36px #45cbb344, 0 18px 60px #000b;
+      touch-action: none;
     }
     canvas { width: 100%; height: 100%; display: block; }
+    .brand {
+      position: absolute;
+      z-index: 1;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      margin: 0;
+      color: #e4efcc;
+      font-size: clamp(12px, 2vw, 19px);
+      font-weight: 900;
+      letter-spacing: .2em;
+      text-align: center;
+      text-shadow: 0 2px 12px #000, 0 0 14px #9dc96b88;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .brand span {
+      display: block;
+      margin-top: 2px;
+      color: #9eb4ad;
+      font-size: .54em;
+      letter-spacing: .32em;
+    }
     .hint {
       position: absolute;
+      z-index: 1;
       left: 50%;
-      bottom: 12px;
+      bottom: 7px;
       transform: translateX(-50%);
-      color: #9aa4b5;
-      font-size: clamp(10px, 1.5vw, 14px);
+      color: #c2cec7;
+      font-size: clamp(9px, 1.3vw, 12px);
+      text-shadow: 0 1px 5px #000;
+      white-space: nowrap;
       pointer-events: none;
+    }
+    @media (max-height: 430px) {
+      .game { width: min(96vw, 120vh); }
+      .brand { top: 5px; }
+      .hint { bottom: 3px; }
     }
   </style>
 </head>
 <body>
-  <main class="game" aria-label="Pong game">
-    <canvas id="pong"></canvas>
-    <div class="hint">W/S &nbsp;·&nbsp; or move your mouse/touch</div>
+  <main class="game" aria-label="Monsterverse Titan Clash Pong game">
+    <canvas id="pong" aria-label="Move your paddle to battle Kong"></canvas>
+    <h1 class="brand">MONSTERVERSE <span>MONARCH TITAN CLASH</span></h1>
+    <div class="hint">Move mouse / touch or use W/S or ↑/↓ to control Godzilla</div>
   </main>
   <script>
     const canvas = document.getElementById('pong');
     const ctx = canvas.getContext('2d');
 
-    let W = 960, H = 540;
+    const W = 960;
+    const H = 540;
+    const paddle = { w: 22, h: 104 };
+    const left = { x: 34, y: H / 2 - paddle.h / 2, score: 0 };
+    const right = { x: W - 34 - paddle.w, y: H / 2 - paddle.h / 2, score: 0 };
+    const ball = { x: W / 2, y: H / 2, r: 10, vx: 380, vy: 150 };
+    const keys = Object.create(null);
     let last = 0;
-    let paused = false;
-    const keys = {};
-
-    const paddle = { w: 16, h: 92 };
-    const left = { x: 28, y: H / 2 - paddle.h / 2, score: 0 };
-    const right = { x: W - 28 - paddle.w, y: H / 2 - paddle.h / 2, score: 0 };
-    const ball = { x: W / 2, y: H / 2, r: 9, vx: 380, vy: 170 };
+    let serveTimer = 0;
+    let controlMode = 'pointer';
+    let particles = [];
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
       ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-    }
-
-    function reset(direction = Math.random() > 0.5 ? 1 : -1) {
-      ball.x = W / 2;
-      ball.y = H / 2;
-      const angle = (Math.random() * 0.8 - 0.4);
-      const speed = 380;
-      ball.vx = Math.cos(angle) * speed * direction;
-      ball.vy = Math.sin(angle) * speed;
-      if (Math.abs(ball.vy) < 100) ball.vy = (ball.vy < 0 ? -1 : 1) * 100;
     }
 
     function clampPaddle(p) {
       p.y = Math.max(12, Math.min(H - paddle.h - 12, p.y));
     }
 
-    function intersects(p) {
-      return ball.x + ball.r >= p.x && ball.x - ball.r <= p.x + paddle.w &&
-             ball.y + ball.r >= p.y && ball.y - ball.r <= p.y + paddle.h;
+    function reset(direction = Math.random() > 0.5 ? 1 : -1) {
+      ball.x = W / 2;
+      ball.y = H / 2;
+      const angle = (Math.random() * 0.65) - 0.325;
+      const speed = 380;
+      ball.vx = Math.cos(angle) * speed * direction;
+      ball.vy = Math.sin(angle) * speed;
+      if (Math.abs(ball.vy) < 90) ball.vy = (ball.vy < 0 ? -1 : 1) * 90;
     }
 
-    function serve(side) {
-      side.score++;
-      paused = true;
-      setTimeout(() => { reset(side === left ? 1 : -1); paused = false; }, 700);
+    function intersects(p) {
+      return ball.x + ball.r >= p.x && ball.x - ball.r <= p.x + paddle.w &&
+        ball.y + ball.r >= p.y && ball.y - ball.r <= p.y + paddle.h;
+    }
+
+    function burst(x, y, color) {
+      for (let i = 0; i < 14; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 60 + Math.random() * 190;
+        particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: .65, color });
+      }
+    }
+
+    function scorePoint(scorer, direction) {
+      scorer.score++;
+      burst(ball.x, ball.y, scorer === left ? '#6dffe0' : '#ff9a4b');
+      serveTimer = .85;
+      ball.vx = 0;
+      ball.vy = 0;
+      ball.x = W / 2;
+      ball.y = H / 2;
+      ball.nextDirection = direction;
     }
 
     function update(dt) {
-      if (paused) return;
+      if (serveTimer > 0) {
+        serveTimer -= dt;
+        if (serveTimer <= 0) reset(ball.nextDirection);
+      } else {
+        if (controlMode === 'keyboard') {
+          if (keys.up) left.y -= 500 * dt;
+          if (keys.down) left.y += 500 * dt;
+          clampPaddle(left);
+        }
 
-      if (keys.w) left.y -= 480 * dt;
-      if (keys.s) left.y += 480 * dt;
-      clampPaddle(left);
+        // Kong tracks the incoming ball with a reaction limit so the rally stays playable.
+        const target = ball.y - paddle.h / 2;
+        const aiSpeed = 300 * dt;
+        right.y += Math.sign(target - right.y) * Math.min(Math.abs(target - right.y), aiSpeed);
+        clampPaddle(right);
 
-      const target = ball.y - paddle.h / 2;
-      const aiSpeed = 330 * dt;
-      right.y += Math.sign(target - right.y) * Math.min(Math.abs(target - right.y), aiSpeed);
-      clampPaddle(right);
+        const oldX = ball.x;
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
 
-      ball.x += ball.vx * dt;
-      ball.y += ball.vy * dt;
+        if (ball.y - ball.r <= 0) {
+          ball.y = ball.r;
+          ball.vy = Math.abs(ball.vy);
+        } else if (ball.y + ball.r >= H) {
+          ball.y = H - ball.r;
+          ball.vy = -Math.abs(ball.vy);
+        }
 
-      if (ball.y - ball.r <= 0) {
-        ball.y = ball.r;
-        ball.vy = Math.abs(ball.vy);
-      } else if (ball.y + ball.r >= H) {
-        ball.y = H - ball.r;
-        ball.vy = -Math.abs(ball.vy);
+        // Check the paddle plane crossed this frame, preventing tunnelling and sticky rebounds.
+        if (ball.vx < 0 && oldX - ball.r >= left.x + paddle.w && ball.x - ball.r <= left.x + paddle.w && intersects(left)) {
+          ball.x = left.x + paddle.w + ball.r;
+          const offset = Math.max(-1, Math.min(1, (ball.y - (left.y + paddle.h / 2)) / (paddle.h / 2)));
+          const speed = Math.min(680, Math.hypot(ball.vx, ball.vy) * 1.045);
+          ball.vx = Math.abs(Math.cos(offset * 1.05) * speed);
+          ball.vy = Math.sin(offset * 1.05) * speed;
+          burst(ball.x, ball.y, '#67ffe1');
+        } else if (ball.vx > 0 && oldX + ball.r <= right.x && ball.x + ball.r >= right.x && intersects(right)) {
+          ball.x = right.x - ball.r;
+          const offset = Math.max(-1, Math.min(1, (ball.y - (right.y + paddle.h / 2)) / (paddle.h / 2)));
+          const speed = Math.min(680, Math.hypot(ball.vx, ball.vy) * 1.045);
+          ball.vx = -Math.abs(Math.cos(offset * 1.05) * speed);
+          ball.vy = Math.sin(offset * 1.05) * speed;
+          burst(ball.x, ball.y, '#ff9a4b');
+        }
+
+        if (ball.x < -ball.r) scorePoint(right, -1);
+        else if (ball.x > W + ball.r) scorePoint(left, 1);
       }
 
-      if (ball.vx < 0 && intersects(left)) {
-        ball.x = left.x + paddle.w + ball.r;
-        const offset = (ball.y - (left.y + paddle.h / 2)) / (paddle.h / 2);
-        const speed = Math.min(650, Math.hypot(ball.vx, ball.vy) * 1.05);
-        ball.vx = Math.abs(Math.cos(offset * 0.9) * speed);
-        ball.vy = Math.sin(offset * 0.9) * speed;
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
       }
-      if (ball.vx > 0 && intersects(right)) {
-        ball.x = right.x - ball.r;
-        const offset = (ball.y - (right.y + paddle.h / 2)) / (paddle.h / 2);
-        const speed = Math.min(650, Math.hypot(ball.vx, ball.vy) * 1.05);
-        ball.vx = -Math.abs(Math.cos(offset * 0.9) * speed);
-        ball.vy = Math.sin(offset * 0.9) * speed;
+    }
+
+    function drawArena() {
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#101c24');
+      sky.addColorStop(.58, '#17262a');
+      sky.addColorStop(1, '#283329');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Storm clouds and distant mountains frame the ruined city arena.
+      const haze = ctx.createRadialGradient(W / 2, 330, 15, W / 2, 330, 390);
+      haze.addColorStop(0, '#8a9b5b20');
+      haze.addColorStop(1, '#09111600');
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#0c171c';
+      ctx.beginPath();
+      ctx.moveTo(0, 325); ctx.lineTo(115, 205); ctx.lineTo(205, 302);
+      ctx.lineTo(305, 190); ctx.lineTo(410, 325); ctx.lineTo(535, 220);
+      ctx.lineTo(650, 310); ctx.lineTo(760, 184); ctx.lineTo(960, 330);
+      ctx.lineTo(960, 460); ctx.lineTo(0, 460); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = '#10191c';
+      for (let i = 0; i < 22; i++) {
+        const x = i * 48 - 12;
+        const height = 28 + ((i * 37) % 70);
+        ctx.fillRect(x, 435 - height, 34, height);
+        ctx.fillStyle = '#82927a55';
+        for (let row = 0; row < Math.floor(height / 16); row++) {
+          ctx.fillRect(x + 7, 442 - height + row * 16, 3, 5);
+          ctx.fillRect(x + 20, 442 - height + row * 16, 3, 5);
+        }
+        ctx.fillStyle = '#10191c';
       }
 
-      if (ball.x < -ball.r) serve(right);
-      if (ball.x > W + ball.r) serve(left);
+      const ground = ctx.createLinearGradient(0, 430, 0, H);
+      ground.addColorStop(0, '#303c32');
+      ground.addColorStop(1, '#11191a');
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, 430, W, 110);
+      ctx.strokeStyle = '#91a38b35';
+      ctx.lineWidth = 2;
+      for (let x = -100; x < W + 100; x += 80) {
+        ctx.beginPath(); ctx.moveTo(W / 2, 430); ctx.lineTo(x, H); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(0, 468); ctx.lineTo(W, 468); ctx.stroke();
+
+      ctx.save();
+      ctx.strokeStyle = '#a8c0ab45';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 15]);
+      ctx.beginPath(); ctx.moveTo(W / 2, 100); ctx.lineTo(W / 2, 430); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(W / 2, 275, 96, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      // Monarch-style identification marks.
+      ctx.font = '700 11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#9eaaa2';
+      ctx.fillText('TITAN CONTAINMENT ZONE  ·  01', W / 2, 122);
+    }
+
+    function drawGodzillaPaddle() {
+      const x = left.x, y = left.y;
+      ctx.save();
+      ctx.shadowColor = '#55ffe0';
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = '#123d3b';
+      ctx.fillRect(x, y, paddle.w, paddle.h);
+      ctx.fillStyle = '#54eecb';
+      ctx.fillRect(x + 3, y + 4, 5, paddle.h - 8);
+      ctx.fillStyle = '#9affdc';
+      for (let sy = y + 12; sy < y + paddle.h - 8; sy += 18) {
+        ctx.beginPath();
+        ctx.moveTo(x + paddle.w - 2, sy + 8);
+        ctx.lineTo(x + paddle.w + 9, sy);
+        ctx.lineTo(x + paddle.w - 1, sy + 16);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawKongPaddle() {
+      const x = right.x, y = right.y;
+      ctx.save();
+      ctx.shadowColor = '#ff873d';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = '#473124';
+      ctx.fillRect(x, y, paddle.w, paddle.h);
+      ctx.fillStyle = '#d98a50';
+      ctx.fillRect(x + 4, y + 5, 5, paddle.h - 10);
+      ctx.strokeStyle = '#ffc17a';
+      ctx.lineWidth = 3;
+      for (let sy = y + 13; sy < y + paddle.h - 5; sy += 22) {
+        ctx.beginPath(); ctx.moveTo(x + 11, sy); ctx.lineTo(x + paddle.w - 3, sy + 7); ctx.stroke();
+      }
+      ctx.restore();
     }
 
     function draw() {
       ctx.clearRect(0, 0, W, H);
+      drawArena();
 
-      ctx.fillStyle = '#11151d';
-      ctx.fillRect(0, 0, W, H);
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 17px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#82ffdf';
+      ctx.shadowColor = '#49ecca'; ctx.shadowBlur = 12;
+      ctx.fillText('GODZILLA', 32, 151);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffb076'; ctx.shadowColor = '#ff873d';
+      ctx.fillText('KONG', W - 32, 151);
+      ctx.shadowBlur = 0;
 
-      ctx.fillStyle = '#39414f';
-      ctx.fillRect(W / 2 - 2, 0, 4, H);
-      ctx.clearRect(W / 2 - 2, 0, 4, H);
-      ctx.setLineDash([12, 12]);
-      ctx.strokeStyle = '#697386';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(W / 2, 12);
-      ctx.lineTo(W / 2, H - 12);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = '#f4f6fb';
-      ctx.fillRect(left.x, left.y, paddle.w, paddle.h);
-      ctx.fillRect(right.x, right.y, paddle.w, paddle.h);
-
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.font = '700 72px system-ui';
+      ctx.font = '900 58px system-ui';
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = '#dfe5ef';
-      ctx.fillText(left.score, W / 2 - 90, 42);
-      ctx.fillText(right.score, W / 2 + 90, 42);
+      ctx.fillStyle = '#c9ffe9';
+      ctx.shadowColor = '#49ecca'; ctx.shadowBlur = 16;
+      ctx.fillText(left.score, W / 2 - 54, 177);
+      ctx.fillStyle = '#ffd3aa';
+      ctx.shadowColor = '#ff873d';
+      ctx.fillText(right.score, W / 2 + 54, 177);
+      ctx.shadowBlur = 0;
+
+      drawGodzillaPaddle();
+      drawKongPaddle();
+
+      ctx.save();
+      ctx.shadowColor = ball.vx < 0 ? '#5dffe0' : '#ff974d';
+      ctx.shadowBlur = 25;
+      ctx.fillStyle = '#fff6d8';
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / .65);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 4, 4);
+      }
+      ctx.globalAlpha = 1;
+
+      if (serveTimer > 0) {
+        ctx.fillStyle = '#e9f4e8';
+        ctx.font = '800 18px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = '#000'; ctx.shadowBlur = 8;
+        ctx.fillText('TITAN DOWN', W / 2, 316);
+        ctx.shadowBlur = 0;
+      }
     }
 
     function loop(time) {
-      const dt = Math.min((time - last) / 1000 || 0, 0.025);
+      const dt = Math.min((time - last) / 1000 || 0, 1 / 60);
       last = time;
       update(dt);
       draw();
       requestAnimationFrame(loop);
     }
 
-    function pointerMove(event) {
+    function movePaddleToPointer(event) {
       const rect = canvas.getBoundingClientRect();
-      const point = event.touches ? event.touches[0] : event;
-      if (!point) return;
-      left.y = (point.clientY - rect.top) / rect.height * H - paddle.h / 2;
+      const scaleY = H / rect.height;
+      left.y = (event.clientY - rect.top) * scaleY - paddle.h / 2;
       clampPaddle(left);
     }
 
+    canvas.addEventListener('pointermove', event => {
+      if (event.pointerType === 'mouse' || event.pointerType === 'touch' || event.pointerType === 'pen') {
+        controlMode = 'pointer';
+        movePaddleToPointer(event);
+      }
+    });
+    canvas.addEventListener('pointerdown', event => {
+      controlMode = 'pointer';
+      movePaddleToPointer(event);
+      canvas.setPointerCapture?.(event.pointerId);
+    });
+
     window.addEventListener('keydown', event => {
-      if (event.key.toLowerCase() === 'w') keys.w = true;
-      if (event.key.toLowerCase() === 's') keys.s = true;
-      if (['w', 's', 'arrowup', 'arrowdown'].includes(event.key.toLowerCase())) event.preventEvent?.();
+      const key = event.key.toLowerCase();
+      if (key === 'w' || key === 'arrowup') {
+        keys.up = true;
+        controlMode = 'keyboard';
+        event.preventDefault();
+      } else if (key === 's' || key === 'arrowdown') {
+        keys.down = true;
+        controlMode = 'keyboard';
+        event.preventDefault();
+      }
     });
     window.addEventListener('keyup', event => {
-      if (event.key.toLowerCase() === 'w') keys.w = false;
-      if (event.toLowerCase() === 's') keys.s = false;
+      const key = event.key.toLowerCase();
+      if (key === 'w' || key === 'arrowup') keys.up = false;
+      if (key === 's' || key === 'arrowdown') keys.down = false;
     });
-    canvas.addEventListener('mousemove', pointerMove);
-    canvas.addEventListener('touchmove', event => { event.preventDefault(); pointerMove(event); }, { passive: false });
+    window.addEventListener('blur', () => { keys.up = false; keys.down = false; });
     window.addEventListener('resize', resize);
 
     resize();
