@@ -17,7 +17,6 @@
     }
 
     * { box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -100,7 +99,6 @@
     }
 
     nav a:hover { color: var(--acid); }
-
     main { min-height: calc(100vh - 74px); }
 
     .hero {
@@ -112,11 +110,7 @@
       position: relative;
     }
 
-    .hero-copy {
-      position: relative;
-      z-index: 4;
-      max-width: 650px;
-    }
+    .hero-copy { position: relative; z-index: 4; max-width: 650px; }
 
     .eyebrow {
       display: flex;
@@ -185,11 +179,7 @@
       transition: .2s ease;
     }
 
-    .button:hover {
-      background: transparent;
-      color: var(--acid);
-      transform: translateY(-2px);
-    }
+    .button:hover { background: transparent; color: var(--acid); transform: translateY(-2px); }
 
     .button.secondary {
       border-color: #697068;
@@ -197,12 +187,7 @@
       background: rgba(10,12,11,.7);
     }
 
-    .visual {
-      height: min(72vh, 720px);
-      position: relative;
-      display: grid;
-      place-items: center;
-    }
+    .visual { height: min(72vh, 720px); position: relative; display: grid; place-items: center; }
 
     .titan {
       position: relative;
@@ -276,12 +261,7 @@
       margin-bottom: 7px;
     }
 
-    .status-card strong {
-      color: var(--ember);
-      font-size: 13px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
+    .status-card strong { color: var(--ember); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
 
     .coords {
       position: absolute;
@@ -305,18 +285,10 @@
 
     @media (max-width: 900px) {
       nav { display: none; }
-      .hero {
-        grid-template-columns: 1fr;
-        align-content: start;
-        padding-top: 72px;
-      }
+      .hero { grid-template-columns: 1fr; align-content: start; padding-top: 72px; }
       .hero-copy { max-width: 720px; }
       h1 { font-size: clamp(66px, 17vw, 130px); }
-      .visual {
-        height: 510px;
-        margin-top: -20px;
-        justify-self: stretch;
-      }
+      .visual { height: 510px; margin-top: -20px; justify-self: stretch; }
       .titan { width: min(80vw, 500px); }
       .status-card { right: 0; }
     }
@@ -357,6 +329,7 @@
         <div class="actions">
           <a class="button" href="#map">Enter the archive</a>
           <a class="button secondary" href="#protocol">View protocol</a>
+          <a class="button secondary" href="snake.html">Play Tiamat</a>
         </div>
       </div>
 
