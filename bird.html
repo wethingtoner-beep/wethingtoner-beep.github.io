@@ -33,7 +33,7 @@
     const W = canvas.width;
     const H = canvas.height;
     const groundY = 630;
-    const bird = { x: 120, y: 300, vy: 0, radius: 24, rotation: 0 };
+    const bird = { x: 120, y: 300, vy: 0, radius: 25, rotation: 0 };
     const pipes = [];
 
     let score = 0;
@@ -93,15 +93,13 @@
           }
         }
 
-        if (bird.x + 22 > pipe.x - 8 && bird.x - 22 < pipe.x + pipe.width + 8) {
-          if (bird.y - 18 < pipe.top || bird.y + 18 > pipe.top + pipe.gap) {
-            state = 'gameover';
-          }
+        if (bird.x + 24 > pipe.x - 8 && bird.x - 24 < pipe.x + pipe.width + 8) {
+          if (bird.y - 19 < pipe.top || bird.y + 19 > pipe.top + pipe.gap) state = 'gameover';
         }
       }
 
       while (pipes.length && pipes[0].x + pipes[0].width < -10) pipes.shift();
-      if (bird.y + 18 >= groundY || bird.y - 18 <= 0) state = 'gameover';
+      if (bird.y + 19 >= groundY || bird.y - 19 <= 0) state = 'gameover';
     }
 
     function roundedRect(x, y, w, h, r) {
@@ -125,40 +123,25 @@
 
       ctx.fillStyle = '#111827';
       ctx.beginPath();
-      ctx.moveTo(0, groundY);
-      ctx.lineTo(0, 535);
-      ctx.lineTo(55, 470);
-      ctx.lineTo(105, 535);
-      ctx.lineTo(160, 430);
-      ctx.lineTo(220, 535);
-      ctx.lineTo(285, 455);
-      ctx.lineTo(340, 535);
-      ctx.lineTo(410, 440);
-      ctx.lineTo(480, 530);
-      ctx.lineTo(480, groundY);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(0, groundY); ctx.lineTo(0, 535); ctx.lineTo(55, 470);
+      ctx.lineTo(105, 535); ctx.lineTo(160, 430); ctx.lineTo(220, 535);
+      ctx.lineTo(285, 455); ctx.lineTo(340, 535); ctx.lineTo(410, 440);
+      ctx.lineTo(480, 530); ctx.lineTo(480, groundY); ctx.closePath(); ctx.fill();
 
-      ctx.fillStyle = '#42505b';
-      ctx.fillRect(0, groundY - 8, W, 8);
-      ctx.fillStyle = '#15191d';
-      ctx.fillRect(0, groundY, W, H - groundY);
+      ctx.fillStyle = '#42505b'; ctx.fillRect(0, groundY - 8, W, 8);
+      ctx.fillStyle = '#15191d'; ctx.fillRect(0, groundY, W, H - groundY);
       ctx.fillStyle = '#28313a';
       for (let x = 0; x < W; x += 32) ctx.fillRect(x, groundY + 12, 16, 78);
-
-      ctx.fillStyle = 'rgba(255,190,90,.25)';
-      ctx.fillRect(0, groundY - 20, W, 20);
+      ctx.fillStyle = 'rgba(255,190,90,.25)'; ctx.fillRect(0, groundY - 20, W, 20);
     }
 
     function drawPipe(pipe) {
       ctx.fillStyle = '#26352e';
       ctx.strokeStyle = '#9ea474';
       ctx.lineWidth = 5;
-
       ctx.fillRect(pipe.x, 0, pipe.width, pipe.top);
       ctx.strokeRect(pipe.x, -3, pipe.width, pipe.top + 3);
-      ctx.fillStyle = '#4a5844';
-      ctx.fillRect(pipe.x + 10, 0, 14, pipe.top);
+      ctx.fillStyle = '#4a5844'; ctx.fillRect(pipe.x + 10, 0, 14, pipe.top);
 
       ctx.fillStyle = '#26352e';
       ctx.fillRect(pipe.x - 8, pipe.top - 36, pipe.width + 16, 36);
@@ -168,16 +151,13 @@
       ctx.fillStyle = '#26352e';
       ctx.fillRect(pipe.x, bottomY, pipe.width, groundY - bottomY);
       ctx.strokeRect(pipe.x, bottomY - 3, pipe.width, groundY - bottomY + 3);
-      ctx.fillStyle = '#4a5844';
-      ctx.fillRect(pipe.x + 10, bottomY, 14, groundY - bottomY);
+      ctx.fillStyle = '#4a5844'; ctx.fillRect(pipe.x + 10, bottomY, 14, groundY - bottomY);
 
       ctx.fillStyle = '#26352e';
       ctx.fillRect(pipe.x - 8, bottomY, pipe.width + 16, 36);
       ctx.strokeRect(pipe.x - 8, bottomY, pipe.width + 16, 36);
 
-      ctx.fillStyle = '#b8bd83';
-      ctx.font = 'bold 14px Arial';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#b8bd83'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'center';
       ctx.fillText('MONARCH', pipe.x + pipe.width / 2, Math.max(20, pipe.top - 12));
     }
 
@@ -186,107 +166,105 @@
       ctx.translate(bird.x, bird.y);
       ctx.rotate(bird.rotation);
 
-      // Glowing wing aura
-      ctx.fillStyle = 'rgba(99, 210, 255, .22)';
-      ctx.beginPath();
-      ctx.ellipse(-1, 0, 50, 38, 0, 0, Math.PI * 2);
-      ctx.fill();
+      // Blue bioluminescent aura
+      const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 74);
+      aura.addColorStop(0, 'rgba(190,245,255,.58)');
+      aura.addColorStop(.45, 'rgba(67,190,220,.18)');
+      aura.addColorStop(1, 'rgba(67,190,220,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.fill();
 
-      // Large blue wings
-      ctx.fillStyle = '#87d5df';
-      ctx.strokeStyle = '#d8f3e8';
-      ctx.lineWidth = 3;
+      // Mothra's iconic broad upper wings
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#cfe8e7';
+      ctx.fillStyle = '#64b9ce';
       ctx.beginPath();
-      ctx.moveTo(-4, -8);
-      ctx.quadraticCurveTo(-33, -48, -62, -24);
-      ctx.quadraticCurveTo(-54, 5, -20, 14);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(-6, -9);
+      ctx.bezierCurveTo(-24, -29, -56, -44, -74, -25);
+      ctx.bezierCurveTo(-78, -5, -59, 8, -31, 16);
+      ctx.bezierCurveTo(-21, 18, -11, 11, -6, -9);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(6, -9);
+      ctx.bezierCurveTo(24, -29, 56, -44, 74, -25);
+      ctx.bezierCurveTo(78, -5, 59, 8, 31, 16);
+      ctx.bezierCurveTo(21, 18, 11, 11, 6, -9);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Silver-blue lower wings
+      ctx.fillStyle = '#91cbd5';
+      ctx.beginPath();
+      ctx.moveTo(-30, 12); ctx.bezierCurveTo(-60, 16, -64, 44, -43, 52);
+      ctx.bezierCurveTo(-30, 57, -14, 39, -8, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(30, 12); ctx.bezierCurveTo(60, 16, 64, 44, 43, 52);
+      ctx.bezierCurveTo(30, 57, 14, 39, 8, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Black, blue, and orange eye-like markings
+      ctx.fillStyle = '#ef9b37';
+      ctx.beginPath(); ctx.ellipse(-49, -20, 11, 16, -.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(49, -20, 11, 16, .6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#182d4a';
+      ctx.beginPath(); ctx.ellipse(-49, -20, 6, 10, -.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(49, -20, 6, 10, .6, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = '#31576b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-28,-25); ctx.lineTo(-18,-2); ctx.moveTo(28,-25); ctx.lineTo(18,-2); ctx.stroke();
+
+      // Wing vein details
+      ctx.strokeStyle = 'rgba(50,103,127,.65)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-10,-8); ctx.quadraticCurveTo(-38,-18,-64,-30);
+      ctx.moveTo(-20,7); ctx.quadraticCurveTo(-45,5,-70,-17);
+      ctx.moveTo(10,-8); ctx.quadraticCurveTo(38,-18,64,-30);
+      ctx.moveTo(20,7); ctx.quadraticCurveTo(45,5,70,-17);
       ctx.stroke();
 
-      ctx.beginPath();
-      ctx.moveTo(4, -8);
-      ctx.quadraticCurveTo(33, -48, 62, -24);
-      ctx.quadraticCurveTo(54, 5, 20, 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      // Furry segmented thorax and abdomen
+      ctx.fillStyle = '#4a8397';
+      ctx.beginPath(); ctx.ellipse(0, 7, 12, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8cd0d7';
+      ctx.beginPath(); ctx.ellipse(0, -10, 11, 16, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Orange wing markings
-      ctx.fillStyle = '#ef9c3d';
-      ctx.beginPath();
-      ctx.arc(-35, -17, 9, 0, Math.PI * 2);
-      ctx.arc(35, -17, 9, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.strokeStyle = '#4a8397'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-5,-21); ctx.quadraticCurveTo(-20,-43,-29,-49); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(5,-21); ctx.quadraticCurveTo(20,-43,29,-49); ctx.stroke();
 
-      ctx.fillStyle = '#28384d';
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 10, 20, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = '#eef5cf';
+      ctx.beginPath(); ctx.ellipse(-8,-24,8,5,-.7,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(8,-24,8,5,.7,0,Math.PI*2); ctx.fill();
 
-      ctx.fillStyle = '#dceaf0';
-      ctx.beginPath();
-      ctx.arc(0, -12, 8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = '#e4eff0';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-4, -17); ctx.quadraticCurveTo(-14, -32, -21, -34);
-      ctx.moveTo(4, -17); ctx.quadraticCurveTo(14, -32, 21, -34);
-      ctx.stroke();
-
-      ctx.fillStyle = '#b7eeef';
-      ctx.beginPath();
-      ctx.arc(-3, -13, 2, 0, Math.PI * 2);
-      ctx.arc(3, -13, 2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = '#1b2538';
+      ctx.beginPath(); ctx.arc(-4,-25,2.2,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(4,-25,2.2,0,Math.PI*2); ctx.fill();
 
       ctx.restore();
     }
 
     function drawScore() {
-      ctx.fillStyle = '#f2f0df';
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 8;
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 58px Impact, Arial';
-      ctx.strokeText(String(score), W / 2, 90);
-      ctx.fillText(String(score), W / 2, 90);
+      ctx.fillStyle = '#f2f0df'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 8;
+      ctx.textAlign = 'center'; ctx.font = 'bold 58px Impact, Arial';
+      ctx.strokeText(String(score), W / 2, 90); ctx.fillText(String(score), W / 2, 90);
     }
 
     function drawOverlay() {
       ctx.textAlign = 'center';
       if (state === 'ready') {
-        ctx.fillStyle = 'rgba(7,16,31,.92)';
-        ctx.strokeStyle = '#84d7e2';
-        ctx.lineWidth = 4;
+        ctx.fillStyle = 'rgba(7,16,31,.92)'; ctx.strokeStyle = '#84d7e2'; ctx.lineWidth = 4;
         roundedRect(W / 2 - 160, 145, 320, 175, 18);
-        ctx.fillStyle = '#f2f0df';
-        ctx.font = 'bold 42px Impact, Arial';
-        ctx.fillText('MOTHRA', W / 2, 200);
-        ctx.fillStyle = '#84d7e2';
-        ctx.font = 'bold 22px Arial';
-        ctx.fillText('MONARCH FLIGHT', W / 2, 238);
-        ctx.fillStyle = '#f2f0df';
-        ctx.font = 'bold 20px Arial';
-        ctx.fillText('Click or press Space', W / 2, 278);
+        ctx.fillStyle = '#f2f0df'; ctx.font = 'bold 42px Impact, Arial'; ctx.fillText('MOTHRA', W / 2, 200);
+        ctx.fillStyle = '#84d7e2'; ctx.font = 'bold 22px Arial'; ctx.fillText('MONARCH FLIGHT', W / 2, 238);
+        ctx.fillStyle = '#f2f0df'; ctx.font = 'bold 20px Arial'; ctx.fillText('Click or press Space', W / 2, 278);
       }
 
       if (state === 'gameover') {
-        ctx.fillStyle = 'rgba(7,16,31,.95)';
-        ctx.strokeStyle = '#84d7e2';
-        ctx.lineWidth = 4;
+        ctx.fillStyle = 'rgba(7,16,31,.95)'; ctx.strokeStyle = '#84d7e2'; ctx.lineWidth = 4;
         roundedRect(W / 2 - 145, 210, 290, 220, 18);
-        ctx.fillStyle = '#f2f0df';
-        ctx.font = 'bold 38px Impact, Arial';
-        ctx.fillText('TITAN DOWN', W / 2, 255);
-        ctx.font = 'bold 28px Arial';
-        ctx.fillText(`Score: ${score}`, W / 2, 305);
-        ctx.fillText(`Best: ${best}`, W / 2, 345);
-        ctx.fillStyle = '#84d7e2';
-        ctx.font = '20px Arial';
-        ctx.fillText('Tap to fly again', W / 2, 390);
+        ctx.fillStyle = '#f2f0df'; ctx.font = 'bold 38px Impact, Arial'; ctx.fillText('TITAN DOWN', W / 2, 255);
+        ctx.font = 'bold 28px Arial'; ctx.fillText(`Score: ${score}`, W / 2, 305); ctx.fillText(`Best: ${best}`, W / 2, 345);
+        ctx.fillStyle = '#84d7e2'; ctx.font = '20px Arial'; ctx.fillText('Tap to fly again', W / 2, 390);
       }
     }
 
@@ -306,15 +284,9 @@
       requestAnimationFrame(loop);
     }
 
-    canvas.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      flap();
-    });
+    canvas.addEventListener('pointerdown', (event) => { event.preventDefault(); flap(); });
     window.addEventListener('keydown', (event) => {
-      if (event.code === 'Space' || event.code === 'ArrowUp') {
-        event.preventDefault();
-        flap();
-      }
+      if (event.code === 'Space' || event.code === 'ArrowUp') { event.preventDefault(); flap(); }
     });
 
     reset();
