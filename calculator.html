@@ -1,0 +1,503 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONARCH | Calculator Terminal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at top, #173a56 0%, transparent 55%),
+        linear-gradient(135deg, #050b13, #101c2b, #050b13);
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 410px;
+}
+
+.home {
+    display: inline-block;
+    margin-bottom: 15px;
+    color: #8bdfff;
+    text-decoration: none;
+    border: 1px solid #267da4;
+    padding: 10px 17px;
+    border-radius: 7px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.home:hover {
+    background: #12364b;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.monarch {
+    color: #55caff;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 7px;
+    text-shadow: 0 0 18px #009dff;
+}
+
+.subtitle {
+    color: #8ba5b9;
+    letter-spacing: 3px;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.status {
+    color: #ffcb4b;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-top: 13px;
+}
+
+.calculator {
+    background: linear-gradient(145deg, #14263a, #091321);
+    border: 1px solid #28617e;
+    border-radius: 17px;
+    padding: 22px;
+    box-shadow:
+        0 0 25px #008cff20,
+        0 15px 45px #000b;
+}
+
+h2 {
+    text-align: center;
+    color: #75d8ff;
+    letter-spacing: 3px;
+    font-size: 16px;
+    margin: 0 0 18px;
+}
+
+.display {
+    background: #030a12;
+    border: 1px solid #246184;
+    border-radius: 10px;
+    padding: 17px;
+    min-height: 110px;
+    text-align: right;
+    margin-bottom: 17px;
+    box-shadow: inset 0 0 20px #0075b522;
+    overflow: hidden;
+}
+
+#previous {
+    color: #7998ad;
+    min-height: 23px;
+    font-size: 14px;
+}
+
+#current {
+    color: #71d8ff;
+    font-size: 37px;
+    text-shadow: 0 0 12px #00aeff;
+    overflow-wrap: anywhere;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+}
+
+button {
+    border: 1px solid #314c65;
+    border-radius: 8px;
+    padding: 18px 5px;
+    font-size: 20px;
+    color: white;
+    background: #20344a;
+    cursor: pointer;
+    transition: .15s;
+}
+
+button:hover {
+    filter: brightness(1.35);
+    box-shadow: 0 0 12px #00aaff55;
+}
+
+button:active {
+    transform: scale(.94);
+}
+
+.operator {
+    background: #155a82;
+    border-color: #42b9ef;
+    color: #b8ecff;
+}
+
+.clear {
+    background: #743c27;
+    border-color: #e68b48;
+}
+
+.equals {
+    background: #136d65;
+    border-color: #36d9bd;
+    grid-row: span 2;
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+.ghidorah {
+    background: #69551c;
+    border-color: #e9c85b;
+    color: #fff0a0;
+}
+
+.history {
+    margin-top: 18px;
+    background: #07111d;
+    border: 1px solid #284b63;
+    padding: 14px;
+    border-radius: 9px;
+}
+
+.history h3 {
+    color: #ffcb55;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-top: 0;
+}
+
+#historyList {
+    color: #91b4ca;
+    font-size: 13px;
+    max-height: 100px;
+    overflow-y: auto;
+    line-height: 1.8;
+}
+
+.history button {
+    padding: 8px 12px;
+    font-size: 12px;
+    margin-top: 10px;
+    background: #25384b;
+}
+
+.footer {
+    text-align: center;
+    font-size: 10px;
+    color: #55758c;
+    letter-spacing: 2px;
+    margin-top: 17px;
+}
+
+@media(max-width: 400px) {
+    button {
+        padding: 15px 3px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a class="home" href="index.html">← MONARCH HOME</a>
+
+<div class="header">
+    <div class="monarch">MONARCH</div>
+    <div class="subtitle">TITAN RESEARCH DIVISION</div>
+    <div class="status">● TERMINAL ONLINE</div>
+</div>
+
+<div class="calculator">
+
+<h2>CALCULATION TERMINAL</h2>
+
+<div class="display">
+    <div id="previous"></div>
+    <div id="current">0</div>
+</div>
+
+<div class="buttons">
+
+<button class="clear" onclick="clearCalculator()">AC</button>
+<button onclick="deleteNumber()">DEL</button>
+<button class="ghidorah" onclick="chooseOperator('%')">%</button>
+<button class="operator" onclick="chooseOperator('/')">÷</button>
+
+<button onclick="addNumber('7')">7</button>
+<button onclick="addNumber('8')">8</button>
+<button onclick="addNumber('9')">9</button>
+<button class="operator" onclick="chooseOperator('*')">×</button>
+
+<button onclick="addNumber('4')">4</button>
+<button onclick="addNumber('5')">5</button>
+<button onclick="addNumber('6')">6</button>
+<button class="operator" onclick="chooseOperator('-')">−</button>
+
+<button onclick="addNumber('1')">1</button>
+<button onclick="addNumber('2')">2</button>
+<button onclick="addNumber('3')">3</button>
+<button class="operator" onclick="chooseOperator('+')">+</button>
+
+<button class="zero" onclick="addNumber('0')">0</button>
+<button onclick="addDecimal()">.</button>
+<button class="equals" onclick="calculate()">=</button>
+
+</div>
+
+<div class="history">
+    <h3>◈ MONARCH COMPUTATION LOG</h3>
+    <div id="historyList">No calculations recorded.</div>
+    <button onclick="clearHistory()">CLEAR LOG</button>
+</div>
+
+</div>
+
+<div class="footer">
+    MONARCH // PROTECTING HUMANITY
+</div>
+
+</div>
+
+<script>
+
+// MONARCH CALCULATOR VARIABLES
+
+let currentNumber = "0";
+let previousNumber = "";
+let operator = null;
+let shouldReset = false;
+let history = [];
+
+// UPDATE TERMINAL DISPLAY
+
+function updateDisplay() {
+    document.getElementById("current").textContent = currentNumber;
+
+    document.getElementById("previous").textContent =
+        previousNumber && operator
+        ? previousNumber + " " + operator
+        : "";
+}
+
+// ENTER NUMBERS
+
+function addNumber(number) {
+    if (shouldReset || currentNumber === "Error") {
+        currentNumber = number;
+        shouldReset = false;
+    } else {
+        currentNumber =
+            currentNumber === "0"
+            ? number
+            : currentNumber + number;
+    }
+
+    updateDisplay();
+}
+
+// DECIMAL INPUT
+
+function addDecimal() {
+    if (shouldReset || currentNumber === "Error") {
+        currentNumber = "0";
+        shouldReset = false;
+    }
+
+    if (!currentNumber.includes(".")) {
+        currentNumber += ".";
+    }
+
+    updateDisplay();
+}
+
+// SELECT MATHEMATICAL OPERATION
+
+function chooseOperator(selectedOperator) {
+    if (currentNumber === "Error") return;
+
+    if (operator && !shouldReset) {
+        calculate();
+    }
+
+    previousNumber = currentNumber;
+    operator = selectedOperator;
+    shouldReset = true;
+
+    updateDisplay();
+}
+
+// CALCULATE RESULT
+
+function calculate() {
+    if (!operator || currentNumber === "Error") return;
+
+    let first = Number(previousNumber);
+    let second = Number(currentNumber);
+    let result;
+
+    switch(operator) {
+        case "+":
+            result = first + second;
+            break;
+
+        case "-":
+            result = first - second;
+            break;
+
+        case "*":
+            result = first * second;
+            break;
+
+        case "/":
+            if(second === 0) {
+                currentNumber = "Error";
+                previousNumber = "";
+                operator = null;
+                shouldReset = true;
+                updateDisplay();
+                return;
+            }
+
+            result = first / second;
+            break;
+
+        case "%":
+            result = first % second;
+            break;
+    }
+
+    if (!Number.isFinite(result)) {
+        currentNumber = "Error";
+        previousNumber = "";
+        operator = null;
+        shouldReset = true;
+        updateDisplay();
+        return;
+    }
+
+    result = Number(result.toPrecision(12));
+
+    let equation =
+        first + " " + operator + " " + second +
+        " = " + result;
+
+    history.unshift(equation);
+
+    currentNumber = String(result);
+    previousNumber = "";
+    operator = null;
+    shouldReset = true;
+
+    updateDisplay();
+    updateHistory();
+}
+
+// DELETE NUMBER
+
+function deleteNumber() {
+    if (currentNumber === "Error" || shouldReset) {
+        currentNumber = "0";
+        shouldReset = false;
+    } else {
+        currentNumber = currentNumber.length > 1
+            ? currentNumber.slice(0, -1)
+            : "0";
+    }
+
+    updateDisplay();
+}
+
+// RESET TERMINAL
+
+function clearCalculator() {
+    currentNumber = "0";
+    previousNumber = "";
+    operator = null;
+    shouldReset = false;
+
+    updateDisplay();
+}
+
+// UPDATE COMPUTATION LOG
+
+function updateHistory() {
+    let list = document.getElementById("historyList");
+
+    if(history.length === 0) {
+        list.textContent = "No calculations recorded.";
+        return;
+    }
+
+    list.innerHTML = "";
+
+    history.slice(0, 10).forEach(item => {
+        let entry = document.createElement("div");
+        entry.textContent = item;
+        list.appendChild(entry);
+    });
+}
+
+// CLEAR COMPUTATION LOG
+
+function clearHistory() {
+    history = [];
+    updateHistory();
+}
+
+// KEYBOARD CONTROLS
+
+document.addEventListener("keydown", function(event) {
+
+    if(event.key >= "0" && event.key <= "9") {
+        addNumber(event.key);
+    }
+
+    if(event.key === ".") {
+        addDecimal();
+    }
+
+    if(["+", "-", "*", "/", "%"].includes(event.key)) {
+        chooseOperator(event.key);
+    }
+
+    if(event.key === "Enter" || event.key === "=") {
+        event.preventDefault();
+        calculate();
+    }
+
+    if(event.key === "Backspace") {
+        deleteNumber();
+    }
+
+    if(event.key === "Escape") {
+        clearCalculator();
+    }
+
+});
+
+updateDisplay();
+
+</script>
+
+</body>
+</html>
