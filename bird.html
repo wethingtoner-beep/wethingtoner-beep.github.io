@@ -22,9 +22,28 @@
       image-rendering: pixelated;
       box-shadow: 0 10px 45px rgba(0,0,0,.65);
     }
+    .back-button {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 1;
+      padding: 13px 22px;
+      background: #84d7e2;
+      color: #07101f;
+      border: 2px solid #84d7e2;
+      border-radius: 6px;
+      font: bold 14px Arial, sans-serif;
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+    .back-button:hover {
+      background: transparent;
+      color: #84d7e2;
+    }
   </style>
 </head>
 <body>
+  <a class="back-button" href="index.html">&larr; BACK TO HOME</a>
   <canvas id="game" width="480" height="720"></canvas>
   <script>
     const canvas = document.getElementById('game');
