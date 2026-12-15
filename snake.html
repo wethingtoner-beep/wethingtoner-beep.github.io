@@ -23,9 +23,36 @@
     button { border:1px solid #58cad7; border-radius:50%; background:#103743; color:#baf7ff; font-size:22px; cursor:pointer; user-select:none; box-shadow:inset 0 0 12px rgba(88,202,215,.12); -webkit-tap-highlight-color:transparent; }
     button:active { background:#1d6b76; box-shadow:0 0 16px #58cad7; }
     #up { grid-column:2; } #left { grid-column:1; grid-row:2; } #down { grid-column:2; grid-row:2; } #right { grid-column:3; grid-row:2; }
+    .home-button {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1000;
+  display: inline-block;
+  padding: 14px 22px;
+  background: #111914;
+  color: #d7ff45;
+  border: 2px solid #d7ff45;
+  text-decoration: none;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  transition: 0.3s;
+}
+
+.home-button:hover {
+  background: #d7ff45;
+  color: #080c09;
+  transform: translateY(-3px);
+}
   </style>
 </head>
 <body>
+
+<a href="index.html" class="home-button">
+  ← BACK TO HOME
+</a>
   <main class="game">
     <h1>MONSTERVERSE</h1>
     <div class="subtitle">TIAMAT AWAKENS</div>
