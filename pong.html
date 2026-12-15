@@ -27,9 +27,36 @@
     .menu p { margin: 0 0 6px; color: #bdccc3; }
     .menu button { min-width: 260px; padding: 12px 18px; border: 1px solid #8cebc4; border-radius: 4px; background: #173f38; color: #efffea; font: 800 15px system-ui; letter-spacing: .05em; cursor: pointer; }
     .menu button:hover, .menu button:focus-visible { outline: 2px solid #e4efcc; background: #28564a; }
+    .home-button {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1000;
+  display: inline-block;
+  padding: 14px 22px;
+  background: #111914;
+  color: #d7ff45;
+  border: 2px solid #d7ff45;
+  text-decoration: none;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  transition: 0.3s;
+}
+
+.home-button:hover {
+  background: #d7ff45;
+  color: #080c09;
+  transform: translateY(-3px);
+}
   </style>
 </head>
 <body>
+
+<a href="index.html" class="home-button">
+  ← BACK TO HOME
+</a>
   <main class="game">
     <canvas id="pong"></canvas>
     <h1 class="brand">MONSTERVERSE <span>MONARCH TITAN CLASH · FIRST TO 10</span></h1>
